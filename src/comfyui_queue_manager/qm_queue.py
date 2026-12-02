@@ -107,7 +107,7 @@ class QM_Queue:
 
                     join_string = "LEFT JOIN meta as outputs ON queue.id = outputs.item_id AND outputs.key = 'outputs'"
                     join_string += " LEFT JOIN meta as exec_time ON queue.id = exec_time.item_id AND exec_time.key = 'execution_time'"
-                    select_string = f"{select_string}, outputs.value as outputs, exec_time.value as execution_time"
+                    select_string = f"{select_string}, outputs.value as outputs, exec_time.value as execution_time, queue.updated_at as completed_at"
 
             where_clauses = [self.get_route_query(route)]
 
@@ -187,6 +187,10 @@ class QM_Queue:
                             item[3]["execution_time"] = float(row["execution_time"])
                         else:
                             item[3]["execution_time"] = None
+
+                        # SQLite CURRENT_TIMESTAMP is UTC ("YYYY-MM-DD HH:MM:SS"); send ISO 8601 so the GUI can show local time.
+                        completed_at = row["completed_at"]
+                        item[3]["completed_at"] = f"{str(completed_at).replace(' ', 'T')}Z" if completed_at else None
 
                     pending.append(tuple(item))
 

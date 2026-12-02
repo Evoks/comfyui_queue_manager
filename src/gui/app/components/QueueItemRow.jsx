@@ -113,6 +113,23 @@ const executionTimeLabel = useMemo(() => {
   return ` ${rawSeconds.toFixed(2)}s`;
 }, [item?.[3]?.execution_time]);
 
+    const completedAt = useMemo(() => {
+      const value = item?.[3]?.completed_at;
+      if (!value) return null;
+
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return null;
+
+      const now = new Date();
+      const sameDay = date.toDateString() === now.toDateString();
+      const time = date.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+
+      return {
+        label: sameDay ? time : `${date.toLocaleDateString(undefined, { day: "2-digit", month: "2-digit" })} ${time}`,
+        title: `Completed at ${date.toLocaleString()}`,
+      };
+    }, [item?.[3]?.completed_at]);
+
     const showCover =
       route === "completed" &&
       thumbMode === "cover" &&
@@ -188,6 +205,11 @@ const executionTimeLabel = useMemo(() => {
 
           {route === "completed" &&
             <td className={'meta-info'}>
+              {completedAt ? (
+                <div className="completed-at" title={completedAt.title}>
+                  {completedAt.label}
+                </div>
+              ) : null}
               {executionTimeLabel ? (
                 <div className="execution-time" title="Execution time">
                   {executionTimeLabel}
@@ -320,6 +342,7 @@ const executionTimeLabel = useMemo(() => {
       prev.info?.page === next.info?.page &&
       prev.info?.page_size === next.info?.page_size &&
       prev.item?.[0] === next.item?.[0] &&
+      prev.item?.[3]?.completed_at === next.item?.[3]?.completed_at &&
       queueWorkflow(prev.item).workflow_name === queueWorkflow(next.item).workflow_name &&
       queueWorkflow(prev.item).id === queueWorkflow(next.item).id
     );

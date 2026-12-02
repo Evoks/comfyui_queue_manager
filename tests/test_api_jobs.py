@@ -4,6 +4,7 @@ import copy
 import heapq
 import importlib.util
 import json
+import re
 from pathlib import Path
 import sqlite3
 import sys
@@ -196,6 +197,7 @@ def test_completed_api_job_records_outputs_and_forwards_native_cleanup(api_queue
     _, completed = api_queue.get_current_queue(page_size=100, route="completed")
     assert completed[0][3]["total_files"] == 1
     assert completed[0][3]["execution_time"] == 1.5
+    assert re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", completed[0][3]["completed_at"])
     assert completed[0][3]["outputs"] == history["outputs"]
     assert queue_metadata(completed[0])["name"].startswith("API job ")
 
